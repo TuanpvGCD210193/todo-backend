@@ -1,0 +1,21 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: todo_postgres_db
+    environment:
+      # Đây là user/pass database sẽ tạo
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mypassword
+      - POSTGRES_DB=tododb
+    ports:
+      # Ánh xạ cổng 5432 của máy thật
+      # vào cổng 5432 của container
+      - "5432:5432"
+    volumes:
+      # Lưu trữ dữ liệu vĩnh viễn
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+volumes:
+  postgres_data:
