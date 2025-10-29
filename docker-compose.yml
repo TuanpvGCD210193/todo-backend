@@ -5,13 +5,13 @@ services:
     container_name: todo_postgres_db
     environment:
       # Đây là user/pass database sẽ tạo
-      - POSTGRES_USER=myuser
-      - POSTGRES_PASSWORD=mypassword
+      - POSTGRES_USER=myuser01
+      - POSTGRES_PASSWORD=mypassword01
       - POSTGRES_DB=tododb
     ports:
-      # Ánh xạ cổng 5432 của máy thật
+      # Ánh xạ cổng 5433 của máy thật
       # vào cổng 5432 của container
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       # Lưu trữ dữ liệu vĩnh viễn
       - postgres_data:/var/lib/postgresql/data

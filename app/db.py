@@ -12,7 +12,7 @@ load_dotenv()
 # 2. Chuỗi kết nối (Connection String)
 # Ưu tiên đọc từ biến môi trường DATABASE_URL, nếu không có thì dùng mặc định
 SQLALCHEMY_DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://myuser:mypassword@localhost:5432/tododb"
+    "DATABASE_URL", "postgresql://myuser:mypassword@localhost:5433/tododb"
 )
 
 # 3. Tạo "Cầu nối" (Engine)
