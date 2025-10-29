@@ -29,4 +29,4 @@ app.include_router(todos.router)
 # --- Endpoint gốc (để kiểm tra) ---
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to the Todo API!"}
+    return {"message": "Welcome to the Todo List API!"}

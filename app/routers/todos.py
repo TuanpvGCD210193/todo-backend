@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 
-from .. import models, schemas
+from .. import models, schemas, crud
 from ..db import get_db
 
 # Tạo một "router" mới
@@ -19,8 +19,15 @@ def read_todos(db: Session = Depends(get_db)):
     """
     Lấy tất cả các 'todo' từ database.
     """
-    todos = db.query(models.Todo).all()
-    return todos
+    return crud.get_todos(db)
+
+# --- 1b. Endpoint: Lấy theo id (GET) ---
+@router.get("/todos/{id}", response_model=schemas.Todo)
+def read_todo(id: int, db: Session = Depends(get_db)):
+    todo = crud.get_todo(db, id)
+    if todo is None:
+        raise HTTPException(status_code=404, detail="Todo not found")
+    return todo
 
 # --- 2. Endpoint: Tạo mới (POST) ---
 # Nhận vào 'TodoCreate', trả về 'Todo' với status 201
@@ -35,17 +42,7 @@ def create_todo(todo: schemas.TodoCreate, db: Session = Depends(get_db)):
     Validation (1-140 ký tự) đã được tự động xử lý
     bởi Pydantic schema 'TodoCreate'.
     """
-    # Tạo một đối tượng model SQLAlchemy từ dữ liệu schema
-    db_todo = models.Todo(title=todo.title) # 'done' mặc định là False
-    
-    # Thêm vào session và commit (lưu) vào DB
-    db.add(db_todo)
-    db.commit()
-    
-    # "Refresh" để lấy 'id' mới được tạo từ DB
-    db.refresh(db_todo)
-    
-    return db_todo
+    return crud.create_todo(db, todo)
 
 # --- 3. Endpoint: Cập nhật (PATCH) ---
 # Nhận vào 'id' trên URL và 'TodoUpdate' trong body
@@ -54,13 +51,18 @@ def update_todo(id: int, todo_update: schemas.TodoUpdate, db: Session = Depends(
     """
     Cập nhật một 'todo' đã tồn tại.
     """
-    # 1. Tìm 'todo' trong DB
-    db_todo = db.query(models.Todo).filter(models.Todo.id == id).first()
-    
-    # 2. Xử lý lỗi 404 (Not Found)
-    if db_todo is None:
+    updated = crud.update_todo(db, id, todo_update)
+    if updated is None:
         raise HTTPException(status_code=404, detail="Todo not found")
-        
-    # 3. Lấy dữ liệu update (chỉ những trường được gửi lên)
-    # exclude_unset=True là mấu chốt của PATCH:
-    # Nó chỉ lấy các trường mà client *thực sự* gửi lên
+    return updated
+
+# --- 4. Endpoint: Xoá (DELETE) ---
+@router.delete("/todos/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_todo(id: int, db: Session = Depends(get_db)):
+    """
+    Xoá một 'todo' theo id.
+    """
+    ok = crud.delete_todo(db, id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Todo not found")
+    return None
